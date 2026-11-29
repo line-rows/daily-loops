@@ -1,0 +1,8 @@
+{
+  "appId": "com.dailyloops.habittracker",
+  "appName": "Daily Loops",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}

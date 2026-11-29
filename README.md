@@ -1,17 +1,17 @@
 # Daily Loops Habit Tracker
 
-An installable web app designed for Android.
+Open the web app: https://line-rows.github.io/daily-loops/
 
-**Open the app:** https://line-rows.github.io/daily-loops/
+## Android app
 
-## Install on Android
+The repository includes a Capacitor Android wrapper. It bundles the web app files into the app so the tracker opens without Chrome and remains available offline. GitHub Actions builds a debug APK and stores it as the `daily-loops-android-apk` workflow artifact.
 
-Open the app URL in Chrome, tap **⋮ → Install app** (or **Add to Home screen**), and confirm. The app works offline after its first load.
+To install from GitHub Actions, open the latest successful **Build Android APK** run, download the artifact, extract the ZIP, then install `app-debug.apk` on the phone. The install file is intended for personal use; it is not published to an app store.
 
-## Features
+## Move existing progress
 
-- Daily laundry and washing-up checklist, grouped by morning, afternoon, evening, and night.
-- Add and remove custom daily habits in any of the four sections.
-- Individual grease-the-groove set checkboxes; every pattern repeats for two protocol days, and rest days do not advance the sequence.
-- Weight journey milestones under 70, 69, 68, 67, 66, and 65 kg, with checkboxes for one weigh-in and one full week under each threshold.
-- Progress is stored in local browser storage on the device; the app does not send habit or weight data to GitHub.
+The browser and Android app keep separate local copies of tracker data. In the current Chrome tracker, open **Back up or transfer your data**, choose **Prepare backup**, then **Copy backup**. In the Android app, open the same section, paste the backup into the text box, and choose **Import backup**. Import replaces the data currently saved in the app.
+
+## Web app details
+
+The PWA also works in Chrome and can be installed from the browser. Habit and weight progress stays on the device and is not sent to GitHub.
