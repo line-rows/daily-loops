@@ -1,8 +1,12 @@
 # Daily Loops Habit Tracker
 
-An installable web app designed for Android. The app source is in this repository. GitHub Pages deployment has not been enabled yet.
+An installable web app designed for Android.
 
-GitHub Pages sites are publicly accessible on the internet, even when the source repository is private. The tracker stores habit and weight progress in local browser storage on the device; it does not send that progress to GitHub.
+**Open the app:** https://line-rows.github.io/daily-loops/
+
+## Install on Android
+
+Open the app URL in Chrome, tap **⋮ → Install app** (or **Add to Home screen**), and confirm. The app works offline after its first load.
 
 ## Features
 
@@ -10,7 +14,4 @@ GitHub Pages sites are publicly accessible on the internet, even when the source
 - Add and remove custom daily habits in any of the four sections.
 - Individual grease-the-groove set checkboxes; every pattern repeats for two protocol days, and rest days do not advance the sequence.
 - Weight journey milestones under 70, 69, 68, 67, 66, and 65 kg, with checkboxes for one weigh-in and one full week under each threshold.
-
-## Install on Android
-
-Once deployment is enabled, open the published URL in Chrome and choose **⋮ → Install app** or **Add to Home screen**. It works offline after its first load.
+- Progress is stored in local browser storage on the device; the app does not send habit or weight data to GitHub.
