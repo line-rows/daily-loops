@@ -45,6 +45,10 @@
     state.days ??= {};
     state.weight ??= {};
     state.customHabits ??= [];
+    state.missed ??= {};
+    state.levels ??= {};
+    state.consistencyStart ??= state.started;
+    state.consistencyAchievements ??= [];
     state.gtg ??= {pattern:0,repeat:0,checks:[],history:[]};
     state.gtg.pattern ??= 0;
     state.gtg.repeat ??= 0;
