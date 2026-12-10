@@ -45,6 +45,7 @@
     state.days ??= {};
     state.weight ??= {};
     state.customHabits ??= [];
+    state.removedHabits ??= [];
     state.missed ??= {};
     state.levels ??= {};
     state.consistencyStart ??= state.started;
