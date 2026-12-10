@@ -4,7 +4,7 @@ Open the web app: https://line-rows.github.io/daily-loops/
 
 ## Features
 
-- Daily home routines grouped by morning, afternoon, evening, and night, with custom daily habits.
+- Daily home routines grouped by morning, afternoon, evening, and night, with custom daily habits. Any habit can be deleted from the tracker.
 - Grease-the-groove sets and optional rest days.
 - Weight journey milestones from 70 kg to 65 kg.
 - Flag the previous due day as missed, with the reminder aligned to each habit’s schedule.
