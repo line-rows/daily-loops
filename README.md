@@ -6,6 +6,7 @@ Open the web app: https://line-rows.github.io/daily-loops/
 
 - Daily home routines grouped by morning, afternoon, evening, and night, with custom daily habits. Any habit can be deleted from the tracker.
 - Grease-the-groove sets and optional rest days.
+- Couch to 5K tracker with 8 weeks and 3 unticked workouts per week.
 - Weight journey milestones from 70 kg to 65 kg.
 - Flag the previous due day as missed, with the reminder aligned to each habit’s schedule.
 - Fourteen-day history for each habit, plus an automatic two-week consistency milestone when every due habit is completed for 14 consecutive days.

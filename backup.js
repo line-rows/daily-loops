@@ -46,6 +46,8 @@
     state.weight ??= {};
     state.customHabits ??= [];
     state.removedHabits ??= [];
+    state.c25k ??= {checks:{}};
+    state.c25k.checks ??= {};
     state.missed ??= {};
     state.levels ??= {};
     state.consistencyStart ??= state.started;
