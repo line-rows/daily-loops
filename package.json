@@ -4,7 +4,7 @@
   "private": true,
   "description": "Daily Loops habit tracker Android wrapper",
   "scripts": {
-    "build:app": "rm -rf www && mkdir -p www && cp index.html backup.js manifest.webmanifest icon.svg www/"
+    "build:app": "rm -rf www && mkdir -p www && cp index.html backup.js manifest.webmanifest icon.svg icon.png www/"
   },
   "dependencies": {
     "@capacitor/android": "^8.0.0",
