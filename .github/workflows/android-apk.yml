@@ -31,7 +31,7 @@ jobs:
       - name: Generate Android launcher icon
         run: |
           mkdir -p assets
-          cp icon.svg assets/icon.svg
+          cp icon.png assets/icon.png
           npx --yes @capacitor/assets generate --android --iconBackgroundColor '#335b45'
       - name: Sync Android app
         run: npx cap sync android
