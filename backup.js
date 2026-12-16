@@ -48,6 +48,7 @@
     state.removedHabits ??= [];
     state.c25k ??= {checks:{}};
     state.c25k.checks ??= {};
+    state.upcomingHabits ??= [];
     state.missed ??= {};
     state.levels ??= {};
     state.consistencyStart ??= state.started;
