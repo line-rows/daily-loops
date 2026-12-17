@@ -38,7 +38,7 @@ function consistencyStreak(){
  return streak;
 }
 function canAddNewHabit(){return tasks().length===0||consistencyStreak()>=14}
-function confirmEarlyHabitAdd(){if(canAddNewHabit())return true;const prompts=['You have not completed all current habits for 14 consecutive days. Are you sure you want to add this habit early?','Adding a habit early may make your routine harder. Are you sure you want to continue?','Final check: add this habit before reaching the 14-day streak?'];for(const message of prompts)if(!confirm(message))return false;return true}
+function confirmEarlyHabitAdd(){if(canAddNewHabit())return true;const prompts=['You have not completed all current habits for 14 consecutive days. Are you sure you want to add this habit early?','Adding a habit early may make your routine harder. Are you sure you want to continue?','Final check: are you sure you want to add this habit before reaching the 14-day streak?'];for(const message of prompts)if(!confirm(message))return false;return true}
 let celebrationQueued=false;
 
 function home(){
