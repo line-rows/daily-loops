@@ -9,8 +9,8 @@ Open the web app: https://line-rows.github.io/daily-loops/
 - Couch to 5K tracker with 8 weeks and 3 unticked workouts per week.
 - Weight journey milestones from 70 kg to 65 kg.
 - Flag the previous due day as missed or mark it done later, with reminders aligned to each habit’s schedule.
-- Fourteen-day history for each habit, plus an active streak that stays intact during the current day and unlocks adding a habit after 14 consecutive completed scheduled days.
-- Queue upcoming habit ideas and promote one to your daily list when the streak unlocks it.
+- Fourteen-day history for each habit, plus an active streak that stays intact during the current day and unlocks adding habits without confirmation after 14 consecutive completed scheduled days.
+- Queue upcoming habit ideas and promote them after the streak unlocks. You can also add early after three confirmation prompts; adding a habit does not reset the streak.
 - Optional minimum, medium, and stretch-goal statements for every habit.
 - A small celebration when all habits due that day are complete.
 
