@@ -12,7 +12,7 @@ const GROUPS=[
  {title:'Night',tasks:[{id:'stretch',title:'Stretch and breathe'},{id:'supplements',title:'Take supplements'}]}
 ];
 const PATTERNS=[[3,2,1],[3,2,2],[3,3,2],[4,3,2],[4,3,3],[4,4,3],[5,4,3],[5,4,4],[5,5,4],[5,5,5]];const KEY='daily-loops-v1';let state;try{state=JSON.parse(localStorage.getItem(KEY))||null}catch{}state??={days:{},gtg:{pattern:0,repeat:0,checks:[],history:[]}};let view='home';
-function today(){let d=new Date;return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}function save(){localStorage.setItem(KEY,JSON.stringify(state))}function ordinal(k){let [y,m,d]=k.split('-').map(Number);return Date.UTC(y,m-1,d)/86400000}state.started??=today();state.weight??={};state.customHabits??=[];state.c25k??={checks:{}};state.c25k.checks??={};state.upcomingHabits??=[];state.removedHabits??=[];state.missed??={};state.levels??={};state.consistencyStart??=state.started;state.consistencyAchievements??=[];save();function day(){return state.days[today()]||(state.days[today()]={})}
+function today(){let d=new Date;return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}function save(){localStorage.setItem(KEY,JSON.stringify(state))}function ordinal(k){let [y,m,d]=k.split('-').map(Number);return Date.UTC(y,m-1,d)/86400000}state.started??=today();state.weight??={};state.customHabits??=[];state.c25k??={checks:{}};state.c25k.checks??={};state.upcomingHabits??=[];state.removedHabits??=[];state.missed??={};state.levels??={};state.consistencyStart??=state.started;state.consistencyAchievements??=[];state.streakCycleStart??=state.consistencyStart||state.started;state.streakMilestones??=state.consistencyAchievements.map(a=>({cycleStart:a.start,achievedOn:a.achieved}));save();function day(){return state.days[today()]||(state.days[today()]={})}
 function ironStatus(){let n=Math.floor(ordinal(today())-ordinal(state.started));if(n<0)return{due:false,remaining:3};let r=n%3;return{due:r===0,remaining:r===0?0:3-r}}
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
@@ -23,25 +23,54 @@ function isDue(t,k){let start=t.createdOn||state.started,delta=ordinal(k)-ordina
 function previousDue(t,k){let lower=Math.max(ordinal(state.started),ordinal(t.createdOn||state.started)),n=ordinal(k)-1;for(;n>=lower;n--){let key=dateFromOrdinal(n);if(isDue(t,key))return key}return null}
 function habitStatus(t,k){if(state.days[k]?.[t.id]===true)return'done';if(state.missed[k]?.[t.id])return'missed';if(state.days[k]&&Object.prototype.hasOwnProperty.call(state.days[k],t.id))return'incomplete';return'unrecorded'}
 function allDueDone(k){let due=tasks().filter(t=>isDue(t,k));return due.length>0&&due.every(t=>state.days[k]?.[t.id]===true)}
-function consistencyStreak(){
- const active=tasks();if(!active.length)return 0;
- const start=ordinal(state.started),dueForStreak=k=>active.filter(t=>isDue(t,k)&&(!t.createdOn||ordinal(t.createdOn)<ordinal(k)));
+function consistencyRun(){
+ const active=tasks();if(!active.length)return{streak:0,runStart:null};
+ const start=Math.max(ordinal(state.started),ordinal(state.streakCycleStart||state.started));
+ const dueForStreak=k=>active.filter(t=>isDue(t,k)&&(!t.createdOn||ordinal(t.createdOn)<ordinal(k)));
  let n=ordinal(today()),todayDue=dueForStreak(today());
  if(!todayDue.length||!todayDue.every(t=>state.days[today()]?.[t.id]===true))n--;
- let streak=0;
+ let streak=0,runStart=null;
  for(;n>=start;n--){
   const key=dateFromOrdinal(n),due=dueForStreak(key);
   if(!due.length)continue;
   if(!due.every(t=>state.days[key]?.[t.id]===true))break;
-  streak++;
+  streak++;runStart=key;
  }
- return streak;
+ return{streak,runStart};
+}
+function consistencyStreak(){return consistencyRun().streak}
+function recordStreakMilestones(){
+ const run=consistencyRun();if(run.streak<14||!run.runStart)return;
+ const cycleStart=state.streakCycleStart||state.started;
+ const existing=state.streakMilestones.filter(m=>m.cycleStart===cycleStart).length;
+ const target=Math.floor(run.streak/14);
+ for(let n=existing+1;n<=target;n++)state.streakMilestones.push({cycleStart,runStart:run.runStart,sequence:n,achievedOn:today()});
+ if(target>existing)save();
+}
+function lastIncompleteDueDay(){
+ const active=tasks(),start=ordinal(state.started),end=ordinal(today())-1;
+ for(let n=end;n>=start;n--){
+  const key=dateFromOrdinal(n),due=active.filter(t=>isDue(t,key)&&(!t.createdOn||ordinal(t.createdOn)<ordinal(key)));
+  if(due.length&&!due.every(t=>state.days[key]?.[t.id]===true))return key;
+ }
+ return null;
+}
+function streaksInARow(){
+ const lastMiss=lastIncompleteDueDay();
+ if(!lastMiss)return state.streakMilestones.length;
+ return state.streakMilestones.filter(m=>ordinal(m.achievedOn)>ordinal(lastMiss)).length;
+}
+function startNextStreakCycle(){
+ if(consistencyStreak()<14)return;
+ recordStreakMilestones();
+ state.streakCycleStart=dateFromOrdinal(ordinal(today())+1);
 }
 function canAddNewHabit(){return tasks().length===0||consistencyStreak()>=14}
 function confirmEarlyHabitAdd(){if(canAddNewHabit())return true;const prompts=['You have not completed all current habits for 14 consecutive days. Are you sure you want to add this habit early?','Adding a habit early may make your routine harder. Are you sure you want to continue?','Final check: are you sure you want to add this habit before reaching the 14-day streak?'];for(const message of prompts)if(!confirm(message))return false;return true}
 let celebrationQueued=false;
 
 function home(){
+ recordStreakMilestones();
  let d=day();
  let allGroups=GROUPS.map(g=>({...g,tasks:[...g.tasks.filter(t=>!state.removedHabits.includes(t.id)),...state.customHabits.filter(h=>h.section===g.title)]}));
  let available=allGroups.flatMap(g=>g.tasks).filter(t=>isDue(t,today()));
@@ -79,11 +108,11 @@ function home(){
  }).join('');
  let banner=done===total?'<div class="done-banner '+(showCelebration?'celebration':'')+'" '+(showCelebration?'role="status" aria-live="polite"':'')+'>'+(showCelebration?'✨ All today’s due habits are done. Lovely work!':'All your due habits are done for today. Nice work.')+'</div>':'';
  document.querySelector('#homeView').innerHTML=sections+banner+addForm+upcomingForm+'<p class="small">Iron is available every third calendar day, starting on the first day you opened the tracker. Your custom habits repeat daily in the section you choose.</p>';
- const addFormEl=document.querySelector('#addHabitForm');if(addFormEl)addFormEl.onsubmit=e=>{e.preventDefault();if(!confirmEarlyHabitAdd())return;let title=document.querySelector('#newHabitTitle').value.trim();if(!title)return;let section=document.querySelector('#newHabitSection').value;state.customHabits.push({id:'custom-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),title,section,custom:true,createdOn:today()});save();render()};
+ const addFormEl=document.querySelector('#addHabitForm');if(addFormEl)addFormEl.onsubmit=e=>{e.preventDefault();if(!confirmEarlyHabitAdd())return;startNextStreakCycle();let title=document.querySelector('#newHabitTitle').value.trim();if(!title)return;let section=document.querySelector('#newHabitSection').value;state.customHabits.push({id:'custom-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),title,section,custom:true,createdOn:today()});save();render()};
  document.querySelectorAll('[data-remove-habit]').forEach(button=>button.onclick=()=>{let id=button.dataset.removeHabit,habit=tasks().find(h=>h.id===id);if(!habit||!confirm('Delete “'+habit.title+'” from your tracker?'))return;if(habit.custom)state.customHabits=state.customHabits.filter(h=>h.id!==id);else state.removedHabits.push(id);save();render()});
  document.querySelector('#upcomingHabitForm').onsubmit=e=>{e.preventDefault();let title=document.querySelector('#upcomingHabitTitle').value.trim();if(!title)return;state.upcomingHabits.push({id:'upcoming-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),title,section:document.querySelector('#upcomingHabitSection').value,queuedOn:today()});save();home()};
  document.querySelectorAll('[data-remove-upcoming]').forEach(button=>button.onclick=()=>{state.upcomingHabits=state.upcomingHabits.filter(h=>h.id!==button.dataset.removeUpcoming);save();home()});
- document.querySelectorAll('[data-promote-upcoming]').forEach(button=>button.onclick=()=>{if(!confirmEarlyHabitAdd())return;let item=state.upcomingHabits.find(h=>h.id===button.dataset.promoteUpcoming);if(!item)return;state.customHabits.push({id:'custom-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),title:item.title,section:item.section,custom:true,createdOn:today()});state.upcomingHabits=state.upcomingHabits.filter(h=>h.id!==item.id);save();render()});
+ document.querySelectorAll('[data-promote-upcoming]').forEach(button=>button.onclick=()=>{if(!confirmEarlyHabitAdd())return;startNextStreakCycle();let item=state.upcomingHabits.find(h=>h.id===button.dataset.promoteUpcoming);if(!item)return;state.customHabits.push({id:'custom-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),title:item.title,section:item.section,custom:true,createdOn:today()});state.upcomingHabits=state.upcomingHabits.filter(h=>h.id!==item.id);save();render()});
  document.querySelectorAll('[data-mark-past-done]').forEach(button=>button.onclick=()=>{let date=button.dataset.date,id=button.dataset.markPastDone;state.days[date]??={};state.days[date][id]=true;if(state.missed[date])delete state.missed[date][id];save();render()});
  document.querySelectorAll('[data-level-form]').forEach(form=>form.onsubmit=e=>{e.preventDefault();let values={};form.querySelectorAll('[data-level]').forEach(input=>values[input.dataset.level]=input.value.trim());state.levels[form.dataset.habit]=values;save();home()});
  document.querySelectorAll('[data-flag-missed]').forEach(button=>button.onclick=()=>{let date=button.dataset.date,id=button.dataset.flagMissed;state.missed[date]??={};state.missed[date][id]=true;save();home()});
@@ -91,8 +120,9 @@ function home(){
  allGroups.flatMap(g=>g.tasks).forEach(t=>{let input=document.querySelector('#'+CSS.escape(t.id));if(input&&!input.disabled)input.onchange=e=>{let date=today(),was=allDueDone(date);day()[t.id]=e.target.checked;if(e.target.checked&&state.missed[date])delete state.missed[date][t.id];save();let completed=allDueDone(date);if(completed&&!was)celebrationQueued=true;home()}});
 }
 function renderHistory(){
+ recordStreakMilestones();
  const dates=[];for(let i=13;i>=0;i--)dates.push(dateFromOrdinal(ordinal(today())-i));
- const streak=consistencyStreak(),milestone=streak>=14;
+ const streak=consistencyStreak(),milestone=streak>=14,totalStreaks=state.streakMilestones.length,streaksRow=streaksInARow();
  let progress='';for(let i=0;i<14;i++)progress+='<i class="'+(i<Math.min(streak,14)?'on':'')+'"></i>';
  const cards=tasks().map(t=>{
   const entries=dates.map(k=>{if(ordinal(k)<ordinal(t.createdOn||state.started)||!isDue(t,k))return{status:'not-due',date:k};return{status:habitStatus(t,k),date:k}});
@@ -101,7 +131,7 @@ function renderHistory(){
   return'<article class="card"><div class="cardhead"><div><div class="eyebrow">'+escapeHtml(t.section||'Habit')+'</div><h2 class="section-title history-card-title">'+escapeHtml(t.title)+'</h2></div><div class="count">'+done+' of '+due.length+' due days</div></div><div class="history-marks" role="img" aria-label="Habit history for the last 14 days">'+marks+'</div><p class="small">'+(due.length?Math.round(done/due.length*100)+'% of scheduled days completed':'No scheduled days in this period')+'</p></article>'
  }).join('');
  const consistency=milestone?'<div class="eyebrow">14-day milestone active</div><h2 class="section-title">You’ve earned a new habit</h2><p class="small">You’ve completed every current habit on 14 consecutive scheduled days. You can add a new habit without confirmation, or keep building your streak.</p>':'<div class="eyebrow">Two-week milestone</div><h2 class="section-title">All due habits, consistently</h2><p class="small">Active streak: '+Math.min(streak,14)+' of 14 consecutive scheduled days. Today’s unfinished check-ins won’t break it; only an incomplete prior due day resets the streak. Non-due days don’t count as misses.</p>';
- document.querySelector('#historyView').innerHTML='<article class="card consistency-card">'+consistency+'<div class="consistency-progress" aria-label="'+Math.min(streak,14)+' of 14 consecutive days">'+progress+'</div></article><article class="card"><div class="eyebrow">Last 14 calendar days</div><h2 class="section-title">Habit history</h2><div class="history-legend"><span><i class="legend-mark" style="background:#5e8e6e"></i>Done</span><span><i class="legend-mark" style="background:#d98d75"></i>Flagged missed</span><span><i class="legend-mark" style="background:#e6c579"></i>Unchecked</span><span><i class="legend-mark" style="background:#d6d8d1"></i>Not recorded</span><span><i class="legend-mark" style="background:#f0efe9"></i>Not due</span></div></article>'+cards;
+ document.querySelector('#historyView').innerHTML='<article class="card consistency-card">'+consistency+'<p class="small">Completed 14-day streaks: '+totalStreaks+' total · '+streaksRow+' in a row</p><div class="consistency-progress" aria-label="'+Math.min(streak,14)+' of 14 consecutive days">'+progress+'</div></article><article class="card"><div class="eyebrow">Last 14 calendar days</div><h2 class="section-title">Habit history</h2><div class="history-legend"><span><i class="legend-mark" style="background:#5e8e6e"></i>Done</span><span><i class="legend-mark" style="background:#d98d75"></i>Flagged missed</span><span><i class="legend-mark" style="background:#e6c579"></i>Unchecked</span><span><i class="legend-mark" style="background:#d6d8d1"></i>Not recorded</span><span><i class="legend-mark" style="background:#f0efe9"></i>Not due</span></div></article>'+cards;
 }
 
 function weightJourney(){
