@@ -54,6 +54,8 @@
     state.consistencyStart ??= state.started;
     state.consistencyAchievements ??= [];
     state.streakCycleStart ??= state.consistencyStart ?? state.started;
+    state.streakGoal = Number(state.streakGoal) === 7 ? 7 : 14;
+    state.versionChecks ??= {};
     state.streakMilestones ??= state.consistencyAchievements.map(a => ({cycleStart:a.start, achievedOn:a.achieved}));
     state.gtg ??= {pattern:0,repeat:0,checks:[],history:[]};
     state.gtg.pattern ??= 0;
